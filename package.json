@@ -36,7 +36,7 @@
     "body-parser": "^1.20.2",
     "compression": "^1.7.4",
     "morgan": "^1.10.0",
-    "rate-limiter-flexible": "^3.0.8",
+    "rate-limiter-flexible": "^9.1.1",
     "express-rate-limit": "^7.1.5",
     "express-validator": "^7.0.1",
     "sequelize": "^6.35.1",
