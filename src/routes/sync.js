@@ -12,33 +12,33 @@ router.post('/receive', apiKeyAuth, checkPermission('sync'), async (req, res) =>
     if (!syncPackage || !syncPackage.records || !Array.isArray(syncPackage.records)) {
       return res.status(400).json({
         success: false,
-        error: '无效的同步包格式',
-        message: '同步包必须包含 records 数组',
+        error: 'Invalid sync package format',
+        message: 'Sync package must contain records array',
       });
     }
 
-    logger.info(`接收同步包: ${syncPackage.records.length} 条记录`);
+    logger.info(`Receiving sync package: ${syncPackage.records.length} records`);
     
     const result = await SyncService.receiveSyncPackage(syncPackage);
     
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: '同步完成',
+        message: 'Sync completed',
         data: result,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '同步失败',
+        error: 'Sync failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('接收同步包错误:', error);
+    logger.error('Error receiving sync package:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -51,8 +51,8 @@ router.post('/push', apiKeyAuth, checkPermission('sync'), async (req, res) => {
     if (!nodeId) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供目标节点 ID',
+        error: 'Missing required parameters',
+        message: 'Please provide target node ID',
       });
     }
 
@@ -62,41 +62,41 @@ router.post('/push', apiKeyAuth, checkPermission('sync'), async (req, res) => {
     if (!targetNode) {
       return res.status(404).json({
         success: false,
-        error: '节点不存在',
-        message: '指定的目标节点不存在',
+        error: 'Node not found',
+        message: 'Specified target node does not exist',
       });
     }
 
     if (targetNode.status !== 'active') {
       return res.status(400).json({
         success: false,
-        error: '节点不可用',
-        message: '目标节点不是活动状态',
+        error: 'Node not available',
+        message: 'Target node is not in active status',
       });
     }
 
-    logger.info(`开始推送到节点: ${targetNode.name}`);
+    logger.info(`Starting push to node: ${targetNode.name}`);
     
     const result = await SyncService.executeSyncToNode(targetNode);
     
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: '推送同步完成',
+        message: 'Push sync completed',
         data: result,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '推送同步失败',
+        error: 'Push sync failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('推送同步错误:', error);
+    logger.error('Push sync error:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -104,20 +104,20 @@ router.post('/push', apiKeyAuth, checkPermission('sync'), async (req, res) => {
 
 router.post('/push-all', apiKeyAuth, checkPermission('sync'), async (req, res) => {
   try {
-    logger.info('开始推送到所有活动节点');
+    logger.info('Starting push to all active nodes');
     
     const result = await SyncService.syncToAllActiveNodes();
     
     return res.status(200).json({
       success: result.success,
-      message: result.success ? '所有节点推送完成' : '部分节点推送失败',
+      message: result.success ? 'Push to all nodes completed' : 'Push to some nodes failed',
       data: result,
     });
   } catch (error) {
-    logger.error('推送到所有节点错误:', error);
+    logger.error('Push to all nodes error:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -149,10 +149,10 @@ router.get('/status', apiKeyAuth, checkPermission('read'), async (req, res) => {
       },
     });
   } catch (error) {
-    logger.error('获取同步状态错误:', error);
+    logger.error('Error getting sync status:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }

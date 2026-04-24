@@ -7,18 +7,18 @@ const redisClient = createClient({
 });
 
 redisClient.on('error', (err) => {
-  console.error('Redis 连接错误:', err);
+  console.error('Redis connection error:', err);
 });
 
 redisClient.on('connect', () => {
-  console.log('Redis 连接成功');
+  console.log('Redis connected successfully');
 });
 
 const connectRedis = async () => {
   try {
     await redisClient.connect();
   } catch (error) {
-    console.error('Redis 连接失败:', error);
+    console.error('Redis connection failed:', error);
     process.exit(1);
   }
 };

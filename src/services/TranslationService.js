@@ -39,10 +39,10 @@ class TranslationService {
           result = await this.translateWithOpenAI(text, targetLang, sourceLang);
       }
 
-      logger.info(`翻译成功: ${sourceLang} -> ${targetLang}`);
+      logger.info(`Translation successful: ${sourceLang} -> ${targetLang}`);
       return result;
     } catch (error) {
-      logger.error(`翻译失败: ${error.message}`);
+      logger.error(`Translation failed: ${error.message}`);
       return {
         success: false,
         error: error.message,
@@ -55,7 +55,7 @@ class TranslationService {
 
   async translateWithOpenAI(text, targetLanguage, sourceLanguage) {
     if (!this.openaiApiKey) {
-      throw new Error('OpenAI API Key 未配置');
+      throw new Error('OpenAI API Key not configured');
     }
 
     const prompt = this.buildTranslationPrompt(text, targetLanguage, sourceLanguage);
@@ -67,7 +67,7 @@ class TranslationService {
         messages: [
           {
             role: 'system',
-            content: '你是一个专业的翻译官。请准确翻译以下文本，保持原意和语气。只返回翻译结果，不要添加任何其他内容。',
+            content: 'You are a professional translator. Please translate the following text accurately, maintaining the original meaning and tone. Return only the translation without any additional content.',
           },
           {
             role: 'user',
@@ -100,7 +100,7 @@ class TranslationService {
 
   async translateWithGoogle(text, targetLanguage, sourceLanguage) {
     if (!this.googleTranslateApiKey) {
-      throw new Error('Google Translate API Key 未配置');
+      throw new Error('Google Translate API Key not configured');
     }
 
     const response = await axios.post(
@@ -133,22 +133,22 @@ class TranslationService {
 
   buildTranslationPrompt(text, targetLanguage, sourceLanguage) {
     const languageNames = {
-      zh: '中文',
-      en: '英语',
-      ja: '日语',
-      ko: '韩语',
-      fr: '法语',
-      de: '德语',
-      es: '西班牙语',
-      pt: '葡萄牙语',
-      ru: '俄语',
-      ar: '阿拉伯语',
+      zh: 'Chinese',
+      en: 'English',
+      ja: 'Japanese',
+      ko: 'Korean',
+      fr: 'French',
+      de: 'German',
+      es: 'Spanish',
+      pt: 'Portuguese',
+      ru: 'Russian',
+      ar: 'Arabic',
     };
 
     const sourceLangName = languageNames[sourceLanguage] || sourceLanguage;
     const targetLangName = languageNames[targetLanguage] || targetLanguage;
 
-    return `请将以下${sourceLangName}文本翻译成${targetLangName}：\n\n${text}`;
+    return `Please translate the following ${sourceLangName} text to ${targetLangName}:\n\n${text}`;
   }
 
   async translateProduct(product, targetLanguage) {
@@ -169,7 +169,7 @@ class TranslationService {
           if (result.success) {
             translations[field] = result.translatedText;
           } else {
-            logger.warn(`翻译产品 ${product.sku} 的 ${field} 失败: ${result.error}`);
+            logger.warn(`Failed to translate ${field} for product ${product.sku}: ${result.error}`);
           }
         }
       }
@@ -192,11 +192,11 @@ class TranslationService {
 
       return {
         success: false,
-        error: '没有字段需要翻译或全部翻译失败',
+        error: 'No fields to translate or all translations failed',
         sku: product.sku,
       };
     } catch (error) {
-      logger.error(`翻译产品失败: ${error.message}`);
+      logger.error(`Product translation failed: ${error.message}`);
       return {
         success: false,
         error: error.message,
@@ -231,16 +231,16 @@ class TranslationService {
     return {
       success: true,
       languages: [
-        { code: 'en', name: '英语', nameEn: 'English' },
-        { code: 'zh', name: '中文', nameEn: 'Chinese' },
-        { code: 'ja', name: '日语', nameEn: 'Japanese' },
-        { code: 'ko', name: '韩语', nameEn: 'Korean' },
-        { code: 'fr', name: '法语', nameEn: 'French' },
-        { code: 'de', name: '德语', nameEn: 'German' },
-        { code: 'es', name: '西班牙语', nameEn: 'Spanish' },
-        { code: 'pt', name: '葡萄牙语', nameEn: 'Portuguese' },
-        { code: 'ru', name: '俄语', nameEn: 'Russian' },
-        { code: 'ar', name: '阿拉伯语', nameEn: 'Arabic' },
+        { code: 'en', name: 'English', nameNative: 'English' },
+        { code: 'zh', name: 'Chinese', nameNative: '中文' },
+        { code: 'ja', name: 'Japanese', nameNative: '日本語' },
+        { code: 'ko', name: 'Korean', nameNative: '한국어' },
+        { code: 'fr', name: 'French', nameNative: 'Français' },
+        { code: 'de', name: 'German', nameNative: 'Deutsch' },
+        { code: 'es', name: 'Spanish', nameNative: 'Español' },
+        { code: 'pt', name: 'Portuguese', nameNative: 'Português' },
+        { code: 'ru', name: 'Russian', nameNative: 'Русский' },
+        { code: 'ar', name: 'Arabic', nameNative: 'العربية' },
       ],
       provider: this.provider,
     };

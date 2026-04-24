@@ -54,8 +54,8 @@ const apiLimiter = rateLimit({
   max: 1000,
   message: {
     success: false,
-    error: '请求过多',
-    message: '请求频率超限，请稍后再试',
+    error: 'Too many requests',
+    message: 'Request rate limit exceeded, please try again later',
   },
   standardHeaders: true,
   legacyHeaders: false,
@@ -66,28 +66,28 @@ app.use('/api', apiLimiter);
 app.use('/api', routes);
 
 app.use((err, req, res, next) => {
-  logger.error('未捕获的错误:', err);
+  logger.error('Unhandled error:', err);
   
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
       success: false,
-      error: '无效的 JSON',
-      message: '请求体格式无效',
+      error: 'Invalid JSON',
+      message: 'Invalid request body format',
     });
   }
   
   res.status(500).json({
     success: false,
-    error: '服务器内部错误',
-    message: config.server.nodeEnv === 'development' ? err.message : '请联系技术支持',
+    error: 'Internal server error',
+    message: config.server.nodeEnv === 'development' ? err.message : 'Please contact technical support',
   });
 });
 
 app.use('*', (req, res) => {
   res.status(404).json({
     success: false,
-    error: '资源不存在',
-    message: '请求的资源不存在',
+    error: 'Resource not found',
+    message: 'The requested resource does not exist',
   });
 });
 
@@ -95,8 +95,8 @@ let server;
 
 const startServer = async () => {
   try {
-    logger.info('正在启动全球多节点电商平台系统...');
-    logger.info(`环境: ${config.server.nodeEnv}`);
+    logger.info('Starting Global Multi-Node E-Commerce Platform System...');
+    logger.info(`Environment: ${config.server.nodeEnv}`);
     
     await testConnection();
     
@@ -105,13 +105,13 @@ const startServer = async () => {
     await connectRedis();
     
     if (config.server.httpsEnabled) {
-      logger.info('启用 HTTPS 模式');
+      logger.info('HTTPS mode enabled');
       
       const certPath = path.resolve(config.server.sslCertPath);
       const keyPath = path.resolve(config.server.sslKeyPath);
       
       if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) {
-        logger.error('SSL 证书文件不存在');
+        logger.error('SSL certificate files not found');
         process.exit(1);
       }
       
@@ -122,15 +122,15 @@ const startServer = async () => {
       
       server = https.createServer(options, app);
     } else {
-      logger.info('启用 HTTP 模式');
+      logger.info('HTTP mode enabled');
       server = http.createServer(app);
     }
     
     server.listen(config.server.port, () => {
       const protocol = config.server.httpsEnabled ? 'https' : 'http';
-      logger.info(`服务器启动成功，监听端口: ${config.server.port}`);
-      logger.info(`访问地址: ${protocol}://localhost:${config.server.port}`);
-      logger.info(`API 文档: ${protocol}://localhost:${config.server.port}/api/health`);
+      logger.info(`Server started successfully, listening on port: ${config.server.port}`);
+      logger.info(`Access URL: ${protocol}://localhost:${config.server.port}`);
+      logger.info(`API Documentation: ${protocol}://localhost:${config.server.port}/api/health`);
     });
     
     server.on('error', (error) => {
@@ -144,11 +144,11 @@ const startServer = async () => {
       
       switch (error.code) {
         case 'EACCES':
-          logger.error(`${bind} 需要提升权限`);
+          logger.error(`${bind} requires elevated privileges`);
           process.exit(1);
           break;
         case 'EADDRINUSE':
-          logger.error(`${bind} 已被占用`);
+          logger.error(`${bind} is already in use`);
           process.exit(1);
           break;
         default:
@@ -157,21 +157,21 @@ const startServer = async () => {
     });
     
   } catch (error) {
-    logger.error('服务器启动失败:', error);
+    logger.error('Server startup failed:', error);
     process.exit(1);
   }
 };
 
 const gracefulShutdown = () => {
-  logger.info('正在关闭服务器...');
+  logger.info('Shutting down server...');
   
   server.close(() => {
-    logger.info('服务器已关闭');
+    logger.info('Server shut down successfully');
     process.exit(0);
   });
   
   setTimeout(() => {
-    logger.error('强制关闭服务器');
+    logger.error('Forcing server shutdown');
     process.exit(1);
   }, 10000);
 };
@@ -179,10 +179,10 @@ const gracefulShutdown = () => {
 process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);
 process.on('unhandledRejection', (reason, promise) => {
-  logger.error('未处理的 Promise 拒绝:', reason);
+  logger.error('Unhandled promise rejection:', reason);
 });
 process.on('uncaughtException', (error) => {
-  logger.error('未捕获的异常:', error);
+  logger.error('Uncaught exception:', error);
   gracefulShutdown();
 });
 

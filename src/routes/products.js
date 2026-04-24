@@ -43,7 +43,7 @@ router.get('/', apiKeyAuth, checkPermission('read'), async (req, res) => {
     
     return res.status(200).json({
       success: true,
-      message: '获取商品列表成功',
+      message: 'Successfully retrieved product list',
       data: {
         products: rows,
         pagination: {
@@ -55,10 +55,10 @@ router.get('/', apiKeyAuth, checkPermission('read'), async (req, res) => {
       },
     });
   } catch (error) {
-    logger.error('获取商品列表错误:', error);
+    logger.error('Error getting product list:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -73,21 +73,21 @@ router.get('/:id', apiKeyAuth, checkPermission('read'), async (req, res) => {
     if (!product) {
       return res.status(404).json({
         success: false,
-        error: '商品不存在',
-        message: '指定的商品不存在',
+        error: 'Product not found',
+        message: 'Specified product does not exist',
       });
     }
     
     return res.status(200).json({
       success: true,
-      message: '获取商品详情成功',
+      message: 'Successfully retrieved product details',
       data: product,
     });
   } catch (error) {
-    logger.error('获取商品详情错误:', error);
+    logger.error('Error getting product details:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -116,8 +116,8 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (!sku || !name) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供 SKU 和商品名称',
+        error: 'Missing required parameters',
+        message: 'Please provide SKU and product name',
       });
     }
     
@@ -126,8 +126,8 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (existingProduct) {
       return res.status(400).json({
         success: false,
-        error: 'SKU 已存在',
-        message: '指定的 SKU 已存在',
+        error: 'SKU already exists',
+        message: 'Specified SKU already exists',
       });
     }
     
@@ -150,18 +150,18 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
       syncStatus: 'pending',
     });
     
-    logger.info(`创建商品成功: ${sku}`);
+    logger.info(`Product created successfully: ${sku}`);
     
     return res.status(201).json({
       success: true,
-      message: '商品创建成功',
+      message: 'Product created successfully',
       data: product,
     });
   } catch (error) {
-    logger.error('创建商品错误:', error);
+    logger.error('Error creating product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -177,8 +177,8 @@ router.put('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (!product) {
       return res.status(404).json({
         success: false,
-        error: '商品不存在',
-        message: '指定的商品不存在',
+        error: 'Product not found',
+        message: 'Specified product does not exist',
       });
     }
     
@@ -190,18 +190,18 @@ router.put('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => {
     
     await product.update(updateData);
     
-    logger.info(`更新商品成功: ${product.sku}`);
+    logger.info(`Product updated successfully: ${product.sku}`);
     
     return res.status(200).json({
       success: true,
-      message: '商品更新成功',
+      message: 'Product updated successfully',
       data: product,
     });
   } catch (error) {
-    logger.error('更新商品错误:', error);
+    logger.error('Error updating product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -216,29 +216,29 @@ router.delete('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => 
     if (!product) {
       return res.status(404).json({
         success: false,
-        error: '商品不存在',
-        message: '指定的商品不存在',
+        error: 'Product not found',
+        message: 'Specified product does not exist',
       });
     }
     
     const sku = product.sku;
     await product.destroy();
     
-    logger.info(`删除商品成功: ${sku}`);
+    logger.info(`Product deleted successfully: ${sku}`);
     
     return res.status(200).json({
       success: true,
-      message: '商品删除成功',
+      message: 'Product deleted successfully',
       data: {
         id,
         sku,
       },
     });
   } catch (error) {
-    logger.error('删除商品错误:', error);
+    logger.error('Error deleting product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -258,17 +258,17 @@ router.get('/sync/pending', apiKeyAuth, checkPermission('read'), async (req, res
     
     return res.status(200).json({
       success: true,
-      message: '获取待同步商品列表成功',
+      message: 'Successfully retrieved pending sync products',
       data: {
         count: pendingProducts.length,
         products: pendingProducts,
       },
     });
   } catch (error) {
-    logger.error('获取待同步商品列表错误:', error);
+    logger.error('Error getting pending sync products:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -283,8 +283,8 @@ router.post('/:id/mark-synced', apiKeyAuth, checkPermission('write'), async (req
     if (!product) {
       return res.status(404).json({
         success: false,
-        error: '商品不存在',
-        message: '指定的商品不存在',
+        error: 'Product not found',
+        message: 'Specified product does not exist',
       });
     }
     
@@ -295,14 +295,14 @@ router.post('/:id/mark-synced', apiKeyAuth, checkPermission('write'), async (req
     
     return res.status(200).json({
       success: true,
-      message: '商品标记为已同步成功',
+      message: 'Product marked as synced successfully',
       data: product,
     });
   } catch (error) {
-    logger.error('标记商品已同步错误:', error);
+    logger.error('Error marking product as synced:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }

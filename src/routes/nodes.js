@@ -28,17 +28,17 @@ router.get('/', apiKeyAuth, checkPermission('read'), async (req, res) => {
     
     return res.status(200).json({
       success: true,
-      message: '获取节点列表成功',
+      message: 'Successfully retrieved node list',
       data: {
         nodes,
         total: nodes.length,
       },
     });
   } catch (error) {
-    logger.error('获取节点列表错误:', error);
+    logger.error('Error getting node list:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -53,21 +53,21 @@ router.get('/:id', apiKeyAuth, checkPermission('read'), async (req, res) => {
     if (!node) {
       return res.status(404).json({
         success: false,
-        error: '节点不存在',
-        message: '指定的节点不存在',
+        error: 'Node not found',
+        message: 'Specified node does not exist',
       });
     }
     
     return res.status(200).json({
       success: true,
-      message: '获取节点详情成功',
+      message: 'Successfully retrieved node details',
       data: node,
     });
   } catch (error) {
-    logger.error('获取节点详情错误:', error);
+    logger.error('Error getting node details:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -88,8 +88,8 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (!name || !url || !apiKey) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供节点名称、URL 和 API Key',
+        error: 'Missing required parameters',
+        message: 'Please provide node name, URL, and API Key',
       });
     }
     
@@ -102,8 +102,8 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (existingNode) {
       return res.status(400).json({
         success: false,
-        error: '节点已存在',
-        message: '节点名称或 URL 已存在',
+        error: 'Node already exists',
+        message: 'Node name or URL already exists',
       });
     }
     
@@ -117,18 +117,18 @@ router.post('/', apiKeyAuth, checkPermission('write'), async (req, res) => {
       metadata: metadata || {},
     });
     
-    logger.info(`创建节点成功: ${name}`);
+    logger.info(`Node created successfully: ${name}`);
     
     return res.status(201).json({
       success: true,
-      message: '节点创建成功',
+      message: 'Node created successfully',
       data: node,
     });
   } catch (error) {
-    logger.error('创建节点错误:', error);
+    logger.error('Error creating node:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -144,8 +144,8 @@ router.put('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (!node) {
       return res.status(404).json({
         success: false,
-        error: '节点不存在',
-        message: '指定的节点不存在',
+        error: 'Node not found',
+        message: 'Specified node does not exist',
       });
     }
     
@@ -155,18 +155,18 @@ router.put('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => {
     
     await node.update(updateData);
     
-    logger.info(`更新节点成功: ${node.name}`);
+    logger.info(`Node updated successfully: ${node.name}`);
     
     return res.status(200).json({
       success: true,
-      message: '节点更新成功',
+      message: 'Node updated successfully',
       data: node,
     });
   } catch (error) {
-    logger.error('更新节点错误:', error);
+    logger.error('Error updating node:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -181,29 +181,29 @@ router.delete('/:id', apiKeyAuth, checkPermission('write'), async (req, res) => 
     if (!node) {
       return res.status(404).json({
         success: false,
-        error: '节点不存在',
-        message: '指定的节点不存在',
+        error: 'Node not found',
+        message: 'Specified node does not exist',
       });
     }
     
     const nodeName = node.name;
     await node.destroy();
     
-    logger.info(`删除节点成功: ${nodeName}`);
+    logger.info(`Node deleted successfully: ${nodeName}`);
     
     return res.status(200).json({
       success: true,
-      message: '节点删除成功',
+      message: 'Node deleted successfully',
       data: {
         id,
         name: nodeName,
       },
     });
   } catch (error) {
-    logger.error('删除节点错误:', error);
+    logger.error('Error deleting node:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -213,20 +213,20 @@ router.post('/generate-api-key', apiKeyAuth, checkPermission('write'), async (re
   try {
     const { length = 32 } = req.body;
     
-    const apiKey = this.generateApiKey(length);
+    const apiKey = generateApiKey(length);
     
     return res.status(200).json({
       success: true,
-      message: 'API Key 生成成功',
+      message: 'API Key generated successfully',
       data: {
         apiKey,
       },
     });
   } catch (error) {
-    logger.error('生成 API Key 错误:', error);
+    logger.error('Error generating API Key:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -258,7 +258,7 @@ router.get('/:id/sync-logs', apiKeyAuth, checkPermission('read'), async (req, re
     
     return res.status(200).json({
       success: true,
-      message: '获取节点同步日志成功',
+      message: 'Successfully retrieved node sync logs',
       data: {
         node: node ? { id: node.id, name: node.name } : null,
         logs: rows,
@@ -271,10 +271,10 @@ router.get('/:id/sync-logs', apiKeyAuth, checkPermission('read'), async (req, re
       },
     });
   } catch (error) {
-    logger.error('获取节点同步日志错误:', error);
+    logger.error('Error getting node sync logs:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -289,8 +289,8 @@ router.post('/:id/test-connection', apiKeyAuth, checkPermission('write'), async 
     if (!node) {
       return res.status(404).json({
         success: false,
-        error: '节点不存在',
-        message: '指定的节点不存在',
+        error: 'Node not found',
+        message: 'Specified node does not exist',
       });
     }
     
@@ -306,7 +306,7 @@ router.post('/:id/test-connection', apiKeyAuth, checkPermission('write'), async 
       
       return res.status(200).json({
         success: true,
-        message: '节点连接测试成功',
+        message: 'Node connection test successful',
         data: {
           node: { id: node.id, name: node.name, url: node.url },
           response: response.data,
@@ -315,7 +315,7 @@ router.post('/:id/test-connection', apiKeyAuth, checkPermission('write'), async 
     } catch (error) {
       return res.status(200).json({
         success: false,
-        error: '节点连接失败',
+        error: 'Node connection failed',
         message: error.message,
         data: {
           node: { id: node.id, name: node.name, url: node.url },
@@ -323,10 +323,10 @@ router.post('/:id/test-connection', apiKeyAuth, checkPermission('write'), async 
       });
     }
   } catch (error) {
-    logger.error('测试节点连接错误:', error);
+    logger.error('Error testing node connection:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }

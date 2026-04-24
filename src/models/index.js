@@ -3,7 +3,7 @@ const Product = require('./Product');
 const ApiKey = require('./ApiKey');
 const SyncLog = require('./SyncLog');
 
-// 模型关联
+// Model associations
 Node.hasMany(Product, {
   foreignKey: 'originNodeId',
   as: 'products',

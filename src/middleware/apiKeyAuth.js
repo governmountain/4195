@@ -6,11 +6,11 @@ const apiKeyAuth = async (req, res, next) => {
     const apiKey = req.headers['x-api-key'] || req.query.api_key;
     
     if (!apiKey) {
-      logger.warn('API Key 缺失');
+      logger.warn('API Key missing');
       return res.status(401).json({
         success: false,
-        error: 'API Key 缺失',
-        message: '请在请求头中提供 x-api-key 或在查询参数中提供 api_key',
+        error: 'API Key missing',
+        message: 'Please provide x-api-key in request header or api_key in query parameters',
       });
     }
     
@@ -22,20 +22,20 @@ const apiKeyAuth = async (req, res, next) => {
     });
     
     if (!apiKeyRecord) {
-      logger.warn(`无效的 API Key: ${apiKey.substring(0, 10)}...`);
+      logger.warn(`Invalid API Key: ${apiKey.substring(0, 10)}...`);
       return res.status(401).json({
         success: false,
-        error: '无效的 API Key',
-        message: '提供的 API Key 无效或已被禁用',
+        error: 'Invalid API Key',
+        message: 'Provided API Key is invalid or disabled',
       });
     }
     
     if (apiKeyRecord.expiresAt && new Date() > apiKeyRecord.expiresAt) {
-      logger.warn(`API Key 已过期: ${apiKeyRecord.name}`);
+      logger.warn(`API Key expired: ${apiKeyRecord.name}`);
       return res.status(401).json({
         success: false,
-        error: 'API Key 已过期',
-        message: '提供的 API Key 已过期，请联系管理员',
+        error: 'API Key expired',
+        message: 'Provided API Key has expired, please contact administrator',
       });
     }
     
@@ -47,14 +47,14 @@ const apiKeyAuth = async (req, res, next) => {
     req.apiKey = apiKeyRecord;
     req.permissions = apiKeyRecord.permissions;
     
-    logger.info(`API Key 验证成功: ${apiKeyRecord.name}`);
+    logger.info(`API Key verification successful: ${apiKeyRecord.name}`);
     next();
   } catch (error) {
-    logger.error('API Key 验证错误:', error);
+    logger.error('API Key verification error:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
-      message: 'API Key 验证过程中发生错误',
+      error: 'Internal server error',
+      message: 'An error occurred during API Key verification',
     });
   }
 };
@@ -62,11 +62,11 @@ const apiKeyAuth = async (req, res, next) => {
 const checkPermission = (permission) => {
   return (req, res, next) => {
     if (!req.permissions || !req.permissions[permission]) {
-      logger.warn(`权限不足: 需要 ${permission} 权限`);
+      logger.warn(`Insufficient permissions: ${permission} permission required`);
       return res.status(403).json({
         success: false,
-        error: '权限不足',
-        message: `需要 ${permission} 权限才能执行此操作`,
+        error: 'Insufficient permissions',
+        message: `${permission} permission is required to perform this action`,
       });
     }
     next();

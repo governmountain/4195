@@ -27,9 +27,9 @@ const sequelize = new Sequelize(
 const testConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('数据库连接成功');
+    console.log('Database connected successfully');
   } catch (error) {
-    console.error('数据库连接失败:', error);
+    console.error('Database connection failed:', error);
     process.exit(1);
   }
 };
@@ -37,9 +37,9 @@ const testConnection = async () => {
 const syncDatabase = async () => {
   try {
     await sequelize.sync({ alter: config.server.nodeEnv === 'development' });
-    console.log('数据库同步完成');
+    console.log('Database sync completed');
   } catch (error) {
-    console.error('数据库同步失败:', error);
+    console.error('Database sync failed:', error);
     process.exit(1);
   }
 };

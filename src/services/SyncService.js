@@ -90,17 +90,17 @@ class SyncService {
         );
         
         if (response.data.success) {
-          logger.info(`成功发送 ${syncPackage.count} 条记录到节点 ${node.name}`);
+          logger.info(`Successfully sent ${syncPackage.count} records to node ${node.name}`);
           return { success: true, data: response.data };
         } else {
-          throw new Error(response.data.message || '同步失败');
+          throw new Error(response.data.message || 'Sync failed');
         }
       } catch (error) {
         retries++;
-        logger.warn(`发送到节点 ${node.name} 失败 (尝试 ${retries}/${this.maxRetries}): ${error.message}`);
+        logger.warn(`Failed to send to node ${node.name} (attempt ${retries}/${this.maxRetries}): ${error.message}`);
         
         if (retries >= this.maxRetries) {
-          logger.error(`发送到节点 ${node.name} 最终失败`);
+          logger.error(`Failed to send to node ${node.name} after all retries`);
           return { success: false, error: error.message };
         }
         
@@ -121,7 +121,7 @@ class SyncService {
       })));
       
       if (actualChecksum !== checksum) {
-        throw new Error('校验和不匹配，数据可能已损坏');
+        throw new Error('Checksum mismatch, data may be corrupted');
       }
 
       let syncedCount = 0;
@@ -139,13 +139,13 @@ class SyncService {
             sku: record.sku,
             error: error.message,
           });
-          logger.error(`同步产品 ${record.sku} 失败: ${error.message}`);
+          logger.error(`Failed to sync product ${record.sku}: ${error.message}`);
         }
       }
 
       await transaction.commit();
       
-      logger.info(`接收同步包完成: 成功 ${syncedCount}, 失败 ${failedCount}`);
+      logger.info(`Sync package received: succeeded ${syncedCount}, failed ${failedCount}`);
       
       return {
         success: true,
@@ -155,7 +155,7 @@ class SyncService {
       };
     } catch (error) {
       await transaction.rollback();
-      logger.error('接收同步包失败:', error);
+      logger.error('Failed to receive sync package:', error);
       return {
         success: false,
         error: error.message,
@@ -171,7 +171,7 @@ class SyncService {
 
     if (existingProduct) {
       if (new Date(record.updatedAt) <= existingProduct.updatedAt) {
-        logger.debug(`产品 ${record.sku} 已是最新版本，跳过`);
+        logger.debug(`Product ${record.sku} is already the latest version, skipping`);
         return;
       }
       
@@ -268,7 +268,7 @@ class SyncService {
   }
 
   async executeSyncToNode(node) {
-    logger.info(`开始同步到节点: ${node.name}`);
+    logger.info(`Starting sync to node: ${node.name}`);
     
     const syncLog = await this.createSyncLog(
       'push',
@@ -281,7 +281,7 @@ class SyncService {
       const products = await this.getPendingProducts();
       
       if (products.length === 0) {
-        logger.info('没有需要同步的产品');
+        logger.info('No products to sync');
         await this.updateSyncLog(syncLog.id, {
           status: 'completed',
           totalRecords: 0,
@@ -289,7 +289,7 @@ class SyncService {
           endTime: new Date(),
           duration: 0,
         });
-        return { success: true, message: '没有需要同步的数据' };
+        return { success: true, message: 'No data to sync' };
       }
 
       const syncPackage = await this.createSyncPackage(products);
@@ -313,7 +313,7 @@ class SyncService {
           duration: Math.floor(duration / 1000),
         });
         
-        logger.info(`同步到节点 ${node.name} 完成，耗时 ${duration}ms`);
+        logger.info(`Sync to node ${node.name} completed, took ${duration}ms`);
         return { success: true, synced: products.length };
       } else {
         await this.updateSyncStatus(productIds, 'failed', result.error);
@@ -328,7 +328,7 @@ class SyncService {
         return { success: false, error: result.error };
       }
     } catch (error) {
-      logger.error(`同步到节点 ${node.name} 失败:`, error);
+      logger.error(`Sync to node ${node.name} failed:`, error);
       await this.updateSyncLog(syncLog.id, {
         status: 'failed',
         errorMessage: error.message,
@@ -344,8 +344,8 @@ class SyncService {
     });
 
     if (activeNodes.length === 0) {
-      logger.info('没有活动的节点需要同步');
-      return { success: true, message: '没有活动的节点' };
+      logger.info('No active nodes to sync');
+      return { success: true, message: 'No active nodes' };
     }
 
     const results = [];

@@ -12,12 +12,12 @@ router.post('/scrape', apiKeyAuth, checkPermission('write'), async (req, res) =>
     if (!url) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供商品 URL',
+        error: 'Missing required parameters',
+        message: 'Please provide product URL',
       });
     }
 
-    logger.info(`开始采集商品: ${url}`);
+    logger.info(`Starting to scrape product: ${url}`);
     
     const result = await ScraperService.scrapeProduct(url, {
       useBrowser: useBrowser === true,
@@ -27,21 +27,21 @@ router.post('/scrape', apiKeyAuth, checkPermission('write'), async (req, res) =>
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: '商品采集成功',
+        message: 'Product scraping successful',
         data: result.data,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '商品采集失败',
+        error: 'Product scraping failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('采集商品错误:', error);
+    logger.error('Error scraping product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -54,12 +54,12 @@ router.post('/scrape-batch', apiKeyAuth, checkPermission('write'), async (req, r
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供商品 URL 数组',
+        error: 'Missing required parameters',
+        message: 'Please provide product URL array',
       });
     }
 
-    logger.info(`开始批量采集 ${urls.length} 个商品`);
+    logger.info(`Starting batch scraping ${urls.length} products`);
     
     const result = await ScraperService.scrapeProducts(urls, {
       useBrowser: useBrowser === true,
@@ -68,14 +68,14 @@ router.post('/scrape-batch', apiKeyAuth, checkPermission('write'), async (req, r
     
     return res.status(200).json({
       success: result.success,
-      message: result.success ? '批量采集完成' : '部分采集失败',
+      message: result.success ? 'Batch scraping completed' : 'Some scraping failed',
       data: result,
     });
   } catch (error) {
-    logger.error('批量采集商品错误:', error);
+    logger.error('Error batch scraping products:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -88,12 +88,12 @@ router.post('/scrape-and-save', apiKeyAuth, checkPermission('write'), async (req
     if (!url) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供商品 URL',
+        error: 'Missing required parameters',
+        message: 'Please provide product URL',
       });
     }
 
-    logger.info(`开始采集并保存商品: ${url}`);
+    logger.info(`Starting to scrape and save product: ${url}`);
     
     const result = await ScraperService.scrapeAndSave(url, {
       useBrowser: useBrowser === true,
@@ -103,21 +103,21 @@ router.post('/scrape-and-save', apiKeyAuth, checkPermission('write'), async (req
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: `商品${result.action === 'updated' ? '更新' : '保存'}成功`,
+        message: `Product ${result.action === 'updated' ? 'updated' : 'saved'} successfully`,
         data: result.data,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '商品采集或保存失败',
+        error: 'Product scraping or saving failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('采集并保存商品错误:', error);
+    logger.error('Error scraping and saving product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -130,12 +130,12 @@ router.post('/scrape-and-save-batch', apiKeyAuth, checkPermission('write'), asyn
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供商品 URL 数组',
+        error: 'Missing required parameters',
+        message: 'Please provide product URL array',
       });
     }
 
-    logger.info(`开始批量采集并保存 ${urls.length} 个商品`);
+    logger.info(`Starting batch scraping and saving ${urls.length} products`);
     
     const results = [];
     for (const url of urls) {
@@ -154,7 +154,7 @@ router.post('/scrape-and-save-batch', apiKeyAuth, checkPermission('write'), asyn
     
     return res.status(200).json({
       success: successCount > 0,
-      message: successCount > 0 ? '批量采集并保存完成' : '全部失败',
+      message: successCount > 0 ? 'Batch scraping and saving completed' : 'All failed',
       data: {
         total: results.length,
         successCount,
@@ -163,10 +163,10 @@ router.post('/scrape-and-save-batch', apiKeyAuth, checkPermission('write'), asyn
       },
     });
   } catch (error) {
-    logger.error('批量采集并保存商品错误:', error);
+    logger.error('Error batch scraping and saving products:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -175,30 +175,30 @@ router.post('/scrape-and-save-batch', apiKeyAuth, checkPermission('write'), asyn
 router.get('/platforms', apiKeyAuth, checkPermission('read'), async (req, res) => {
   try {
     const platforms = [
-      { code: 'amazon', name: 'Amazon', description: '亚马逊电商平台' },
-      { code: 'ebay', name: 'eBay', description: 'eBay 拍卖平台' },
-      { code: 'aliexpress', name: 'AliExpress', description: '速卖通' },
-      { code: 'taobao', name: 'Taobao', description: '淘宝网' },
-      { code: 'tmall', name: 'Tmall', description: '天猫' },
-      { code: 'jd', name: 'JD.com', description: '京东' },
-      { code: 'walmart', name: 'Walmart', description: '沃尔玛' },
-      { code: 'bestbuy', name: 'Best Buy', description: '百思买' },
-      { code: 'generic', name: 'Generic', description: '通用网站' },
+      { code: 'amazon', name: 'Amazon', description: 'Amazon e-commerce platform' },
+      { code: 'ebay', name: 'eBay', description: 'eBay auction platform' },
+      { code: 'aliexpress', name: 'AliExpress', description: 'AliExpress marketplace' },
+      { code: 'taobao', name: 'Taobao', description: 'Taobao marketplace' },
+      { code: 'tmall', name: 'Tmall', description: 'Tmall marketplace' },
+      { code: 'jd', name: 'JD.com', description: 'JD.com marketplace' },
+      { code: 'walmart', name: 'Walmart', description: 'Walmart marketplace' },
+      { code: 'bestbuy', name: 'Best Buy', description: 'Best Buy marketplace' },
+      { code: 'generic', name: 'Generic', description: 'Generic website' },
     ];
     
     return res.status(200).json({
       success: true,
-      message: '获取支持的平台列表成功',
+      message: 'Successfully retrieved supported platforms',
       data: {
         platforms,
         recommendedUseBrowser: ['taobao', 'tmall', 'jd'],
       },
     });
   } catch (error) {
-    logger.error('获取平台列表错误:', error);
+    logger.error('Error getting platform list:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }

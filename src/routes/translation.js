@@ -12,41 +12,41 @@ router.post('/text', apiKeyAuth, checkPermission('write'), async (req, res) => {
     if (!text) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供要翻译的文本',
+        error: 'Missing required parameters',
+        message: 'Please provide text to translate',
       });
     }
 
     if (!targetLanguage) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供目标语言代码',
+        error: 'Missing required parameters',
+        message: 'Please provide target language code',
       });
     }
 
-    logger.info(`翻译文本: ${text.substring(0, 50)}...`);
+    logger.info(`Translating text: ${text.substring(0, 50)}...`);
     
     const result = await TranslationService.translate(text, targetLanguage, sourceLanguage);
     
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: '翻译成功',
+        message: 'Translation successful',
         data: result,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '翻译失败',
+        error: 'Translation failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('翻译文本错误:', error);
+    logger.error('Error translating text:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -59,41 +59,41 @@ router.post('/product', apiKeyAuth, checkPermission('write'), async (req, res) =
     if (!product) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供产品信息',
+        error: 'Missing required parameters',
+        message: 'Please provide product information',
       });
     }
 
     if (!targetLanguage) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供目标语言代码',
+        error: 'Missing required parameters',
+        message: 'Please provide target language code',
       });
     }
 
-    logger.info(`翻译产品: ${product.sku || 'unknown'} -> ${targetLanguage}`);
+    logger.info(`Translating product: ${product.sku || 'unknown'} -> ${targetLanguage}`);
     
     const result = await TranslationService.translateProduct(product, targetLanguage);
     
     if (result.success) {
       return res.status(200).json({
         success: true,
-        message: '产品翻译成功',
+        message: 'Product translation successful',
         data: result,
       });
     } else {
       return res.status(500).json({
         success: false,
-        error: '产品翻译失败',
+        error: 'Product translation failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('翻译产品错误:', error);
+    logger.error('Error translating product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -106,33 +106,33 @@ router.post('/products', apiKeyAuth, checkPermission('write'), async (req, res) 
     if (!products || !Array.isArray(products) || products.length === 0) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供产品数组',
+        error: 'Missing required parameters',
+        message: 'Please provide products array',
       });
     }
 
     if (!targetLanguage) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供目标语言代码',
+        error: 'Missing required parameters',
+        message: 'Please provide target language code',
       });
     }
 
-    logger.info(`批量翻译 ${products.length} 个产品 -> ${targetLanguage}`);
+    logger.info(`Batch translating ${products.length} products -> ${targetLanguage}`);
     
     const result = await TranslationService.translateProducts(products, targetLanguage);
     
     return res.status(200).json({
       success: result.success,
-      message: result.success ? '批量翻译完成' : '部分翻译失败',
+      message: result.success ? 'Batch translation completed' : 'Some translations failed',
       data: result,
     });
   } catch (error) {
-    logger.error('批量翻译产品错误:', error);
+    logger.error('Error batch translating products:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -144,14 +144,14 @@ router.get('/languages', apiKeyAuth, checkPermission('read'), async (req, res) =
     
     return res.status(200).json({
       success: true,
-      message: '获取支持的语言列表成功',
+      message: 'Successfully retrieved supported languages',
       data: result,
     });
   } catch (error) {
-    logger.error('获取支持的语言列表错误:', error);
+    logger.error('Error getting supported languages:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }
@@ -164,16 +164,16 @@ router.post('/translate-and-save', apiKeyAuth, checkPermission('write'), async (
     if (!productId) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供产品 ID',
+        error: 'Missing required parameters',
+        message: 'Please provide product ID',
       });
     }
 
     if (!targetLanguage) {
       return res.status(400).json({
         success: false,
-        error: '缺少必要参数',
-        message: '请提供目标语言代码',
+        error: 'Missing required parameters',
+        message: 'Please provide target language code',
       });
     }
 
@@ -183,12 +183,12 @@ router.post('/translate-and-save', apiKeyAuth, checkPermission('write'), async (
     if (!product) {
       return res.status(404).json({
         success: false,
-        error: '产品不存在',
-        message: '指定的产品不存在',
+        error: 'Product not found',
+        message: 'Specified product does not exist',
       });
     }
 
-    logger.info(`翻译并保存产品: ${product.sku} -> ${targetLanguage}`);
+    logger.info(`Translating and saving product: ${product.sku} -> ${targetLanguage}`);
     
     const result = await TranslationService.translateProduct(product, targetLanguage);
     
@@ -200,7 +200,7 @@ router.post('/translate-and-save', apiKeyAuth, checkPermission('write'), async (
 
       return res.status(200).json({
         success: true,
-        message: '产品翻译并保存成功',
+        message: 'Product translated and saved successfully',
         data: {
           sku: product.sku,
           translations: result.translations,
@@ -209,15 +209,15 @@ router.post('/translate-and-save', apiKeyAuth, checkPermission('write'), async (
     } else {
       return res.status(500).json({
         success: false,
-        error: '产品翻译失败',
+        error: 'Product translation failed',
         message: result.error,
       });
     }
   } catch (error) {
-    logger.error('翻译并保存产品错误:', error);
+    logger.error('Error translating and saving product:', error);
     return res.status(500).json({
       success: false,
-      error: '服务器内部错误',
+      error: 'Internal server error',
       message: error.message,
     });
   }

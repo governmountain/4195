@@ -21,7 +21,7 @@ class ScraperService {
     
     while (retries < this.maxRetries) {
       try {
-        logger.info(`开始采集商品: ${url} (尝试 ${retries + 1}/${this.maxRetries})`);
+        logger.info(`Starting to scrape product: ${url} (attempt ${retries + 1}/${this.maxRetries})`);
         
         let productData;
         
@@ -32,14 +32,14 @@ class ScraperService {
         }
         
         if (!productData || !productData.name) {
-          throw new Error('无法提取商品信息');
+          throw new Error('Unable to extract product information');
         }
         
         productData.sourceUrl = url;
         productData.sourcePlatform = platform || this.detectPlatform(url);
         productData.sku = this.generateSKU(productData);
         
-        logger.info(`商品采集成功: ${productData.name}`);
+        logger.info(`Product scraping successful: ${productData.name}`);
         return {
           success: true,
           data: productData,
@@ -47,10 +47,10 @@ class ScraperService {
       } catch (error) {
         retries++;
         lastError = error;
-        logger.warn(`采集失败 (尝试 ${retries}/${this.maxRetries}): ${error.message}`);
+        logger.warn(`Scraping failed (attempt ${retries}/${this.maxRetries}): ${error.message}`);
         
         if (retries >= this.maxRetries) {
-          logger.error(`采集最终失败: ${url}`);
+          logger.error(`Scraping finally failed: ${url}`);
           break;
         }
         
@@ -60,7 +60,7 @@ class ScraperService {
     
     return {
       success: false,
-      error: lastError ? lastError.message : '采集失败',
+      error: lastError ? lastError.message : 'Scraping failed',
       url,
     };
   }
@@ -123,7 +123,7 @@ class ScraperService {
         window.scrollTo(0, 0);
       });
     } catch (error) {
-      logger.debug('反机器人处理失败:', error.message);
+      logger.debug('Anti-bot handling failed:', error.message);
     }
   }
 
@@ -391,7 +391,7 @@ class ScraperService {
           syncStatus: 'pending',
         });
         
-        logger.info(`更新已存在的产品: ${existingProduct.sku}`);
+        logger.info(`Updated existing product: ${existingProduct.sku}`);
         
         return {
           success: true,
@@ -408,7 +408,7 @@ class ScraperService {
           syncStatus: 'pending',
         });
         
-        logger.info(`创建新产品: ${newProduct.sku}`);
+        logger.info(`Created new product: ${newProduct.sku}`);
         
         return {
           success: true,
@@ -421,7 +421,7 @@ class ScraperService {
         };
       }
     } catch (error) {
-      logger.error('保存产品失败:', error);
+      logger.error('Failed to save product:', error);
       return {
         success: false,
         error: error.message,

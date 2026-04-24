@@ -10,7 +10,7 @@ const router = express.Router();
 router.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
-    message: '服务运行正常',
+    message: 'Service is running normally',
     data: {
       timestamp: new Date().toISOString(),
       status: 'ok',
